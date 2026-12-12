@@ -795,6 +795,24 @@ function readWhenAuthed(path,ms){
   const to=new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),ms||12000));
   return Promise.race([ready.then(()=>db.ref(path).once("value")),to]);
 }
+// Ejecuta fn cuando haya sesión anónima (las reglas exigen auth != null)
+function whenAuthed(fn){
+  try{
+    const a=firebase.app("tcaes_app").auth();
+    if(a.currentUser)return fn();
+    const u=a.onAuthStateChanged(x=>{if(x){u();fn();}});
+    setTimeout(()=>{if(!a.currentUser)a.signInAnonymously().catch(e=>console.log("Reintento auth:",e));},5000);
+  }catch(e){console.log("whenAuthed:",e);fn();}
+}
+// Escucha una ruta solo con sesión y, si Firebase la cancela (permission_denied), la vuelve a enganchar
+function fbListen(path,cb){
+  let tries=0;
+  const attach=()=>db.ref(path).on("value",snap=>{tries=0;cb(snap);},err=>{
+    console.log("Error leyendo "+path+":",err);tries++;
+    setTimeout(()=>whenAuthed(attach),Math.min(30000,2000*tries));
+  });
+  whenAuthed(attach);
+}
 function pinCheckFailed(){
   const el=document.getElementById("pinError");
   el.textContent=lang==="gl"?"⚠️ Non se puido comprobar o código. Revisa a conexión e téntao de novo.":"⚠️ No se pudo comprobar el código. Revisa la conexión e inténtalo de nuevo.";
@@ -875,8 +893,8 @@ function initCouple(){
     if(!isCouple()||!db||coupleInit)return;
     coupleInit=true;
     const rerender=()=>{try{renderMiTurno();}catch(e){} if(agendaDayKey)renderAgendaDay();};
-    db.ref("tcaes_agenda").on("value",snap=>{agendaData=snap.val()||{};rerender();});
-    db.ref(agendaPath("priv")).on("value",snap=>{agendaPriv=snap.val()||{};rerender();});
+    fbListen("tcaes_agenda",snap=>{agendaData=snap.val()||{};rerender();});
+    fbListen(agendaPath("priv"),snap=>{agendaPriv=snap.val()||{};rerender();});
   }catch(e){console.log("initCouple:",e);}
 }
 function agendaAll(){
@@ -1207,8 +1225,7 @@ function removePushToken(){
 
 function initApp(){
   try{
-    // Las reglas de la base de datos son abiertas, no hace falta esperar a la autenticación
-    // (intentamos igualmente el login anónimo por si acaso, pero no bloqueamos la carga de datos por él)
+    // Las reglas exigen sesión (auth != null): cada escucha espera a la sesión anónima y se reengancha si se cancela
     startDataListeners();
     setTimeout(initPushNative,1500);setTimeout(checkApkUpdate,4000);setTimeout(showAppVersion,1000);
     initCouple();
@@ -1216,9 +1233,9 @@ function initApp(){
 }
 
 function startDataListeners(){
-  try{db.ref("tcaes_prefs").on("value",snap=>{tcaesPrefs=snap.val()||{};},()=>{});}catch(e){}
+  try{fbListen("tcaes_prefs",snap=>{tcaesPrefs=snap.val()||{};});}catch(e){}
   try{
-    db.ref("rota_changes").on("value",snap=>{
+    fbListen("rota_changes",snap=>{
       const raw=snap.val()||{};
       window.dateOverrides={};
       Object.entries(raw).forEach(([k,v])=>{
@@ -1232,11 +1249,11 @@ function startDataListeners(){
       const resTab=document.getElementById("view-resumen");
       if(resTab&&resTab.style.display!=="none") renderResumen();
     });
-    db.ref("change_icons").on("value",snap=>{
+    fbListen("change_icons",snap=>{
       changeIcons=snap.val()||{};
       render();
     });
-    db.ref("change_log").on("value",snap=>{
+    fbListen("change_log",snap=>{
       changeLogData={};
       const logs=snap.val();
       if(logs)Object.values(logs).forEach(e=>{
@@ -1250,7 +1267,7 @@ function startDataListeners(){
       // Solo Alberto (en pruebas): buzón de sugerencias
       const tabSugBtn=document.getElementById("tab-sugerencias");
       if(tabSugBtn)tabSugBtn.style.display="flex";
-      db.ref("app_suggestions").on("value",snap=>{
+      fbListen("app_suggestions",snap=>{
         const raw=snap.val()||{};
         suggestions=Object.entries(raw).map(([key,v])=>{
           const repliesRaw=v.replies||{};
@@ -1262,7 +1279,7 @@ function startDataListeners(){
         if(badge){badge.textContent=unread;badge.style.display=unread>0?"inline-block":"none";}
         if(currentTab==="sugerencias")renderSugerencias();
         if(currentSugKey)renderSugDetail();
-      },err=>console.log("Error leyendo app_suggestions:",err));
+      });
     }
     // Cuadrante de DUE (solo consulta) para todo el mundo
     if(!enfListenersStarted){
@@ -2470,7 +2487,7 @@ function initProposals(){
     setTimeout(initProposals,1000); // retry if db not ready
     return;
   }
-  db.ref("tcaes_proposals").on("value",snap=>{
+  fbListen("tcaes_proposals",snap=>{
     proposals=Object.fromEntries(Object.entries(snap.val()||{}).filter(([k])=>/^[A-Za-z0-9_-]+$/.test(k)));
     updatePropBadge();
     try{maybeAutoOpenIncoming();}catch(e){}
