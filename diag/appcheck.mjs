@@ -32,4 +32,22 @@ for (const f of pg.frames()) {
 }
 console.log("divs app check:", await pg.evaluate(() => [...document.querySelectorAll("div[id^=fire_app_check]")].map(d => d.id + " en " + (d.parentElement && d.parentElement.tagName) + " visible=" + (d.offsetParent!==null)).join(" | ") || "ninguno"));
 console.log("grecaptcha:", await pg.evaluate(() => typeof window.grecaptcha + " enterprise:" + typeof (window.grecaptcha && window.grecaptcha.enterprise)));
+// Prueba de lectura de la base de datos (solo resultado: OK/nº de hijos o código de error; nunca datos)
+console.log("lectura BD:", await pg.evaluate(async () => {
+  const out = [];
+  try {
+    const app = firebase.apps.find(a => a.name === "tcaes_app") || firebase.apps[0];
+    if (!app) return "sin app de Firebase";
+    const auth = app.auth(), db = app.database();
+    out.push("usuario al cargar=" + (auth.currentUser ? "sí" : "no"));
+    await new Promise((res) => { if (auth.currentUser) return res(); const u = auth.onAuthStateChanged(x => { if (x) { u(); res(); } }); setTimeout(res, 15000); });
+    out.push("usuario tras esperar=" + (auth.currentUser ? "sí" : "no"));
+    for (const p of ["rota_changes", "change_icons", "tcaes_agenda", "enf_changes"]) {
+      try { const s = await Promise.race([db.ref(p).limitToLast(1).once("value"), new Promise((_, r) => setTimeout(() => r(new Error("timeout 15s")), 15000))]);
+            out.push(p + "=OK(" + s.numChildren() + ")"); }
+      catch (e) { out.push(p + "=ERROR " + String(e && (e.code || e.message) || e).slice(0, 120)); }
+    }
+  } catch (e) { out.push("EXC " + String(e).slice(0, 150)); }
+  return out.join(" | ");
+}));
 await b.close();
