@@ -1,0 +1,15 @@
+N / L L M M T
+N / L L M M M
+L T N / L L L
+T N / L L M M
+T N / L L M M
+T T N / L L L
+M M T T N / L
+L M M T T N /
+L L M M T L M
+M T T N / L L
+M M M T N / L
+L L M M T T N
+/ L L M M T T
+L L T N / L L
+M M L M M T T
