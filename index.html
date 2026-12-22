@@ -233,6 +233,7 @@ input[type=text]{width:100%;padding:8px 10px;border-radius:7px;border:1px solid 
       <button class="menu-item" id="menuLangBtn" onclick="closeMenu();toggleLang()">🌐 Cambiar a Galego</button>
       <button class="menu-item" id="menuThemeBtn" onclick="closeMenu();toggleTheme()">🌙 Modo oscuro</button>
       <button class="menu-item" id="menuVideoBtn" onclick="closeMenu();openVideoHelp()">🎥 Vídeo de ayuda</button>
+      <button class="menu-item" id="menuPermBtn" onclick="closeMenu();openPermisos()">📋 Permisos y licencias</button>
       <button class="menu-item" id="menuLegalBtn" onclick="closeMenu();showLegalModal(false)">📜 Aviso legal</button>
       <div class="menu-sep"></div>
       <button class="menu-item" id="menuReloadBtn" onclick="closeMenu();hardReload()">🔄 Recargar</button>
@@ -714,6 +715,7 @@ function toggleLang(){
 }
 function tabTitles(){return {mi:t("tabMi"),todos:t("tabTce"),props:t("tabCambios"),resumen:t("tabResumen"),enf:t("tabDue"),sugerencias:t("tabSugerencias")};}
 function applyLangStatic(){
+  const mPerm=document.getElementById("menuPermBtn"); if(mPerm)mPerm.textContent=lang==="gl"?"📋 Permisos e licenzas":"📋 Permisos y licencias";
   document.getElementById("askNameP").textContent=t("askName");
   document.getElementById("nameInput").placeholder=t("namePh");
   document.getElementById("nextBtn").textContent=t("next");
@@ -3308,6 +3310,102 @@ window.onload=()=>{applyLangStatic();if(userName){render();renderMiTurno();showT
   <div class="modal" id="unitInfoContent"></div>
 </div>
 
+<!-- PERMISOS Y LICENCIAS -->
+<style>
+#menuDropdown{max-height:calc(100vh - 130px);overflow-y:auto}
+#overlayPermisos .modal{height:85vh;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+#permList{flex:1;min-height:0;overflow-y:auto;margin:10px 0}
+#permSearch{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--s2);color:var(--tx);font-size:16px;font-family:"DM Mono",monospace}
+.perm-note{font-size:.74rem;line-height:1.5;color:var(--mu);margin:4px 0 10px}
+.perm-note a{color:var(--tx);text-decoration:underline}
+.perm-g{border:1px solid var(--bd);border-radius:10px;margin-bottom:8px;overflow:hidden}
+.perm-g summary{padding:12px;cursor:pointer;font-weight:700;font-size:.85rem;color:var(--tx);background:var(--s2)}
+.perm-i{padding:10px 12px;border-top:1px solid var(--bd);font-size:.8rem;line-height:1.5;color:var(--tx)}
+.perm-i b{display:block}
+.perm-i small{display:block;color:var(--mu);font-size:.72rem;margin-top:2px}
+</style>
+<div class="overlay" id="overlayPermisos" onclick="if(event.target===this)closePermisos()">
+  <div class="modal">
+    <h2 id="permTitle"></h2>
+    <div class="perm-note" id="permNote"></div>
+    <input id="permSearch" type="search" autocomplete="off" oninput="renderPermisos()">
+    <div id="permList"></div>
+    <button id="permClose" onclick="closePermisos()" style="width:100%;padding:10px;border-radius:8px;background:var(--s2);color:var(--tx);border:1px solid var(--bd);cursor:pointer;font-family:'DM Mono',monospace"></button>
+  </div>
+</div>
+<script>
+// ===== Permisos y licencias (bloque idéntico en TCE y Enfermeras) =====
+// Fuente: CIG-Saúde. Si cambia la tabla, actualizar PERM_DATA y PERM_FECHA.
+const PERM_URL="https://www.cig-saude.gal/permisos-e-licenzas.html";
+const PERM_FECHA="22/12/2026";
+const PERM_UI={
+  es:{menu:"📋 Permisos y licencias",ph:"Buscar: boda, hospital, mudanza…",none:"No hay ningún permiso con esa búsqueda.",close:"Cerrar",
+    note:"Orientativo, según CIG-Saúde, consultado el "+PERM_FECHA+". Confirma siempre con Personal.",link:"Ver la página original"},
+  gl:{menu:"📋 Permisos e licenzas",ph:"Buscar: voda, hospital, mudanza…",none:"Non hai ningún permiso con esa busca.",close:"Pechar",
+    note:"Orientativo, segundo CIG-Saúde, consultado o "+PERM_FECHA+". Confirma sempre con Persoal.",link:"Ver a páxina orixinal"}
+};
+// Cada permiso: es/gl = [nombre, duración, aclaración opcional]; k = palabras extra para el buscador
+const PERM_DATA=[
+ {es:"🏖️ Vacaciones y libres",gl:"🏖️ Vacacións e libres",items:[
+  {es:["Vacaciones","22 días hábiles o 30 naturales"],gl:["Vacacións","22 días hábiles ou 30 naturais"],k:"verano veran"},
+  {es:["Vacaciones por antigüedad","1 día más al cumplir 15 años de servicio, otro a los 20, otro a los 25 y otro a los 30"],gl:["Vacacións por antigüidade","1 día máis ao cumprir 15 anos de servizo, outro aos 20, outro aos 25 e outro aos 30"],k:"adicionales adicionais"},
+  {es:["Libre disposición","6 días al año"],gl:["Libre disposición","6 días ao ano"],k:"ld asuntos propios moscosos"},
+  {es:["Libre disposición por antigüedad","Total de días según trienios: 6.º, 2 · 8.º, 3 · 9.º, 4 · 10.º, 5 · 11.º, 6 · 12.º, 7 · 13.º, 8 · 14.º, 9 · 15.º, 10","La tabla no tiene fila propia para el 7.º trienio."],gl:["Libre disposición por antigüidade","Total de días segundo trienios: 6.º, 2 · 8.º, 3 · 9.º, 4 · 10.º, 5 · 11.º, 6 · 12.º, 7 · 13.º, 8 · 14.º, 9 · 15.º, 10","A táboa non ten fila propia para o 7.º trienio."],k:"ld canosos trienio"}
+ ]},
+ {es:"🏥 Familia y salud",gl:"🏥 Familia e saúde",items:[
+  {es:["Accidente o enfermedad grave, hospitalización u operación de un familiar","1.º grado: 5 días hábiles · 2.º grado: 4 días hábiles"],gl:["Accidente ou enfermidade grave, hospitalización ou operación dun familiar","1.º grao: 5 días hábiles · 2.º grao: 4 días hábiles"],k:"ingreso cirugia cirurxia intervencion quirurgica"},
+  {es:["Accidente o enfermedad muy grave de un familiar","30 días naturales, solo 1.º grado"],gl:["Accidente ou enfermidade moi grave dun familiar","30 días naturais, só 1.º grao"]},
+  {es:["Fallecimiento de un familiar","1.º grado: 3 días, o 5 hábiles en otra localidad · 2.º grado: 2 días, o 4 hábiles en otra localidad","La tabla no dice si los 3 y 2 días son hábiles o naturales."],gl:["Falecemento dun familiar","1.º grao: 3 días, ou 5 hábiles noutra localidade · 2.º grao: 2 días, ou 4 hábiles noutra localidade","A táboa non di se os 3 e 2 días son hábiles ou naturais."],k:"muerte morte defuncion entierro enterro"},
+  {es:["Consulta o revisión médica propia","El tiempo indispensable"],gl:["Consulta ou revisión médica propia","O tempo indispensable"],k:"medico cita"},
+  {es:["Acompañar a consulta o revisión médica","El tiempo indispensable, solo familiares de 1.º grado"],gl:["Acompañar a consulta ou revisión médica","O tempo indispensable, só familiares de 1.º grao"],k:"acompanamiento medico hijo fillo padres pais"}
+ ]},
+ {es:"👶 Nacimiento y cuidado",gl:"👶 Nacemento e coidado",items:[
+  {es:["Estado de gestación","Desde el primer día de la semana 37 hasta el parto"],gl:["Estado de xestación","Desde o primeiro día da semana 37 ata o parto"],k:"embarazo"},
+  {es:["Exámenes prenatales, preparación al parto y fecundación asistida","El tiempo indispensable"],gl:["Exames prenatais, preparación ao parto e fecundación asistida","O tempo indispensable"],k:"embarazo"},
+  {es:["Nacimiento, madre biológica","22 semanas: 6 tras el nacimiento, 14 hasta el primer año y 2 hasta los 8 años"],gl:["Nacemento, nai biolóxica","22 semanas: 6 tras o nacemento, 14 ata o primeiro ano e 2 ata os 8 anos"],k:"maternidad maternidade baja"},
+  {es:["Nacimiento, adopción o acogida, otro progenitor","19 semanas: 6 tras el nacimiento o adopción, 11 en el primer año y 2 hasta los 8 años"],gl:["Nacemento, adopción ou acollemento, outro proxenitor","19 semanas: 6 tras o nacemento ou adopción, 11 no primeiro ano e 2 ata os 8 anos"],k:"paternidad paternidade padre pai"},
+  {es:["Adopción o acogida","22 semanas: 6 tras la resolución, 14 hasta el primer año y 2 hasta los 8 años"],gl:["Adopción ou acollemento","22 semanas: 6 tras a resolución, 14 ata o primeiro ano e 2 ata os 8 anos"]},
+  {es:["Lactancia","1 hora diaria o dos medias horas; permiso acumulado de 150 horas","La tabla no aclara si las 150 horas sustituyen a la hora diaria."],gl:["Lactación","1 hora diaria ou dúas medias horas; permiso acumulado de 150 horas","A táboa non aclara se as 150 horas substitúen a hora diaria."],k:"lactancia"},
+  {es:["Permiso parental (no retribuido)","8 semanas, hasta que el hijo o hija cumpla 8 años"],gl:["Permiso parental (non retribuído)","8 semanas, ata que o fillo ou filla cumpra 8 anos"],k:"sin sueldo sen soldo"}
+ ]},
+ {es:"📚 Formación y exámenes",gl:"📚 Formación e exames",items:[
+  {es:["Formación","28 horas"],gl:["Formación","28 horas"],k:"curso cursos"},
+  {es:["Exámenes finales o pruebas definitivas de aptitud","El tiempo indispensable"],gl:["Exames finais ou probas definitivas de aptitude","O tempo indispensable"],k:"estudios estudos"},
+  {es:["Pruebas selectivas de empleo público","El día de la prueba"],gl:["Probas selectivas de emprego público","O día da proba"],k:"ope oposicion oposiciones oposicions examen exame"}
+ ]},
+ {es:"📌 Otros",gl:"📌 Outros",items:[
+  {es:["Matrimonio","15 días naturales"],gl:["Matrimonio","15 días naturais"],k:"boda voda casarse casar"},
+  {es:["Traslado de domicilio","Misma área: 1 día, o 2 en familias de 2 o más personas · Otra área: 2 o 4 días","La tabla no detalla cuándo son 2 y cuándo 4."],gl:["Traslado de domicilio","Mesma área: 1 día, ou 2 en familias de 2 ou máis persoas · Outra área: 2 ou 4 días","A táboa non detalla cando son 2 e cando 4."],k:"mudanza casa piso"},
+  {es:["Deber inexcusable","El tiempo indispensable"],gl:["Deber inescusable","O tempo indispensable"],k:"juzgado xulgado mesa electoral"},
+  {es:["Violencia de género","El tiempo indispensable"],gl:["Violencia de xénero","O tempo indispensable"]}
+ ]}
+];
+function permNorm(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+function permUI(){return PERM_UI[lang]||PERM_UI.es;}
+function renderPermisos(){
+  const l=PERM_UI[lang]?lang:"es",u=permUI();
+  const words=permNorm(document.getElementById("permSearch").value).split(/\s+/).filter(Boolean);
+  let h="";
+  PERM_DATA.forEach(g=>{
+    const its=g.items.filter(i=>{const s=permNorm(i.es.join(" ")+" "+i.gl.join(" ")+" "+(i.k||""));return words.every(w=>s.includes(w));});
+    if(!its.length)return;
+    h+='<details class="perm-g"'+(words.length?" open":"")+"><summary>"+escH(g[l])+" ("+its.length+")</summary>"
+      +its.map(i=>{const p=i[l];return '<div class="perm-i"><b>'+escH(p[0])+"</b>"+escH(p[1])+(p[2]?"<small>⚠️ "+escH(p[2])+"</small>":"")+"</div>";}).join("")+"</details>";
+  });
+  document.getElementById("permList").innerHTML=h||'<div class="perm-note">'+escH(u.none)+"</div>";
+}
+function openPermisos(){
+  const u=permUI(),s=document.getElementById("permSearch");
+  document.getElementById("permTitle").textContent=u.menu;
+  document.getElementById("permNote").innerHTML=escH(u.note)+' <a href="'+PERM_URL+'" target="_blank" rel="noopener">'+escH(u.link)+"</a>";
+  document.getElementById("permClose").textContent=u.close;
+  s.value="";s.placeholder=u.ph;s.setAttribute("aria-label",u.ph);
+  renderPermisos();
+  document.getElementById("overlayPermisos").classList.add("open");
+}
+function closePermisos(){document.getElementById("permSearch").blur();document.getElementById("overlayPermisos").classList.remove("open");}
+</script>
+
 <div class="overlay" id="overlayLegal">
   <div class="modal">
     <h2 id="legalTitle" style="font-family:Syne,sans-serif;font-size:1rem;color:var(--I);margin-bottom:10px">📜 Aviso legal</h2>
@@ -3322,7 +3420,7 @@ if("serviceWorker" in navigator){
   navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 window.addEventListener("popstate",function(){
-  const modals=["overlayRespond","overlayProp","overlayDayAction","overlayNewFeature","overlayUnitInfo","overlayPinWarn","overlayComparePeople","overlaySugerir","overlaySugDetail","overlayVideo","overlay"];
+  const modals=["overlayPermisos","overlayRespond","overlayProp","overlayDayAction","overlayNewFeature","overlayUnitInfo","overlayPinWarn","overlayComparePeople","overlaySugerir","overlaySugDetail","overlayVideo","overlay"];
   for(const id of modals){
     const el=document.getElementById(id);
     if(el&&el.classList.contains("open")){
