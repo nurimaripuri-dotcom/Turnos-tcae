@@ -3354,11 +3354,11 @@ const PERM_URL="https://www.cig-saude.gal/permisos-e-licenzas.html";
 const PERM_FECHA="22/12/2026";
 const PERM_UI={
   es:{menu:"📋 Permisos y licencias",ph:"Buscar: boda, hospital, mudanza…",none:"No hay ningún permiso con esa búsqueda.",close:"Cerrar",
-    note:"Orientativo, según CIG-Saúde, consultado el "+PERM_FECHA+". Confirma siempre con Personal.",link:"Ver la página original"},
+    note:"Orientativo. Permisos según CIG-Saúde, consultado el "+PERM_FECHA+"; las demás fuentes, en cada apartado. Confirma siempre con Personal.",link:"Ver la página original"},
   gl:{menu:"📋 Permisos e licenzas",ph:"Buscar: voda, hospital, mudanza…",none:"Non hai ningún permiso con esa busca.",close:"Pechar",
-    note:"Orientativo, segundo CIG-Saúde, consultado o "+PERM_FECHA+". Confirma sempre con Persoal.",link:"Ver a páxina orixinal"}
+    note:"Orientativo. Permisos segundo CIG-Saúde, consultado o "+PERM_FECHA+"; as demais fontes, en cada apartado. Confirma sempre con Persoal.",link:"Ver a páxina orixinal"}
 };
-// Cada permiso: es/gl = [nombre, duración, aclaración opcional]; k = palabras extra para el buscador
+// Cada permiso: es/gl = [nombre, duración, aclaración opcional]; k = palabras extra para el buscador; tb = tabla opcional (es/gl = cabeceras, r = filas; celda [es, gl, detalle])
 const PERM_DATA=[
  {es:"🏖️ Vacaciones y libres",gl:"🏖️ Vacacións e libres",items:[
   {es:["Vacaciones","22 días hábiles o 30 naturales"],gl:["Vacacións","22 días hábiles ou 30 naturais"],k:"verano veran"},
@@ -3397,10 +3397,11 @@ const PERM_DATA=[
  {es:"🎓 Carrera profesional",gl:"🎓 Carreira profesional",items:[
   {es:["Qué es","Un complemento que se cobra según el grado reconocido: inicial (sin cobro) y grados I, II, III y IV. Es aparte de los trienios y no es automático: hay que solicitarlo y pasar una evaluación.","Orientativo: consulta siempre con Personal."],gl:["Que é","Un complemento que se cobra segundo o grao recoñecido: inicial (sen cobro) e graos I, II, III e IV. É á parte dos trienios e non é automático: hai que solicitalo e pasar unha avaliación.","Orientativo: consulta sempre con Persoal."],k:"carrera carreira grado grao"},
   {es:["Grado inicial","Se puede pedir en cualquier momento, también el personal temporal. Cuenta desde el día en que lo solicitas."],gl:["Grao inicial","Pódese pedir en calquera momento, tamén o persoal temporal. Conta desde o día en que o solicitas."],k:"carrera carreira grado grao eventual interino"},
-  {es:["Tiempo en cada grado (TCAE y enfermería)","Grado I: 5 años en el inicial (1.825 días) · II: 6 años en el I (2.190) · III: 6 años en el II (2.190) · IV: 7 años en el III (2.555)","Tus días están en Fides, en Expediente carrera profesional."],gl:["Tempo en cada grao (TCAE e enfermaría)","Grao I: 5 anos no inicial (1.825 días) · II: 6 anos no I (2.190) · III: 6 anos no II (2.190) · IV: 7 anos no III (2.555)","Os teus días están en Fides, en Expediente carreira profesional."],k:"carrera carreira grado grao permanencia anos"},
-  {es:["Cuánto se cobra al mes (2026, bruto)","TCAE (C2): I, 92,57 € · II, 185,14 € · III, 277,71 € · IV, 370,28 €. Enfermería: I, 187,62 € · II, 375,24 € · III, 562,86 € · IV, 750,48 €. En 12 pagas."],gl:["Canto se cobra ao mes (2026, bruto)","TCAE (C2): I, 92,57 € · II, 185,14 € · III, 277,71 € · IV, 370,28 €. Enfermaría: I, 187,62 € · II, 375,24 € · III, 562,86 € · IV, 750,48 €. En 12 pagas."],k:"carrera carreira grado grao sueldo soldo nomina dinero cartos importe"},
+  {es:["Tiempo e importe por grado","Tiempo en el grado anterior e importe bruto al mes en 2026, en 12 pagas.","Tus días están en Fides, en Expediente carrera profesional."],gl:["Tempo e importe por grao","Tempo no grao anterior e importe bruto ao mes en 2026, en 12 pagas.","Os teus días están en Fides, en Expediente carreira profesional."],k:"carrera carreira grado grao permanencia dias cuanto canto cobra sueldo soldo nomina dinero cartos tcae enfermeria enfermaria",
+    tb:{es:["Grado","Tiempo","TCAE","Enfermería"],gl:["Grao","Tempo","TCAE","Enfermaría"],r:[["I",["5 años","5 anos","1.825 días"],"92,57 €","187,62 €"],["II",["6 años","6 anos","2.190 días"],"185,14 €","375,24 €"],["III",["6 años","6 anos","2.190 días"],"277,71 €","562,86 €"],["IV",["7 años","7 anos","2.555 días"],"370,28 €","750,48 €"]]}},
   {es:["Cuándo y cómo se pide","Hay convocatoria anual. La de 2026 fue del 5 de agosto al 30 de septiembre, con efectos económicos desde el 1 de enero de 2027. Se pide en Fides, en Solicitudes, con certificado digital.","La de 2027 aún no está convocada: mira el plazo en el DOG."],gl:["Cando e como se pide","Hai convocatoria anual. A de 2026 foi do 5 de agosto ao 30 de setembro, con efectos económicos desde o 1 de xaneiro de 2027. Pídese en Fides, en Solicitudes, con certificado dixital.","A de 2027 aínda non está convocada: mira o prazo no DOG."],k:"carrera carreira grado grao plazo prazo solicitud"},
-  {es:["Puntos mínimos (convocatoria 2026)","TCAE: I, 27 · II, 32,5 · III, 37,1 · IV, 36. Enfermería sin objetivos: I, 30 · II, 35,75 · III, 40,6 · IV, 39,75. Enfermería con objetivos: I, 51 · II, 58,5 · III, 63 · IV, 63,75. Además, al menos el 30 % del máximo en las áreas I y III.","Solo cuentan los méritos conseguidos durante el grado anterior, registrados en Fides y acreditados dentro del plazo."],gl:["Puntos mínimos (convocatoria 2026)","TCAE: I, 27 · II, 32,5 · III, 37,1 · IV, 36. Enfermaría sen obxectivos: I, 30 · II, 35,75 · III, 40,6 · IV, 39,75. Enfermaría con obxectivos: I, 51 · II, 58,5 · III, 63 · IV, 63,75. Ademais, polo menos o 30 % do máximo nas áreas I e III.","Só contan os méritos conseguidos durante o grao anterior, rexistrados en Fides e acreditados dentro do prazo."],k:"carrera carreira grado grao baremo cursos formacion meritos prebaremo"},
+  {es:["Puntos mínimos (convocatoria 2026)","Total mínimo por grado y, además, al menos el 30 % del máximo en las áreas I y III.","Solo cuentan los méritos conseguidos durante el grado anterior, registrados en Fides y acreditados dentro del plazo."],gl:["Puntos mínimos (convocatoria 2026)","Total mínimo por grao e, ademais, polo menos o 30 % do máximo nas áreas I e III.","Só contan os méritos conseguidos durante o grao anterior, rexistrados en Fides e acreditados dentro do prazo."],k:"carrera carreira grado grao baremo cursos formacion meritos prebaremo tcae enfermeria enfermaria objetivos obxectivos",
+    tb:{es:["Grado","TCAE","Enf. sin objetivos","Enf. con objetivos"],gl:["Grao","TCAE","Enf. sen obxectivos","Enf. con obxectivos"],r:[["I","27","30","51"],["II","32,5","35,75","58,5"],["III","37,1","40,6","63"],["IV","36","39,75","63,75"]]}},
   {es:["De dónde salen estos datos","DOG n.º 145 del 4/8/2026 (convocatoria), DOG n.º 16 del 26/1/2026 (importes) y resúmenes de CCOO y SATSE. Consultado el 23/12/2026."],gl:["De onde saen estes datos","DOG n.º 145 do 4/8/2026 (convocatoria), DOG n.º 16 do 26/1/2026 (importes) e resumos de CCOO e SATSE. Consultado o 23/12/2026."],k:"carrera carreira fuentes fontes"}
  ]}
 ];
@@ -3419,6 +3420,11 @@ function permDiasHTML(l){
     +PERM_DIAS.map((f,i)=>{const p=PERM_DIAS[i-1];const c=k=>p&&f[k]!==p[k]?"<b>"+f[k]+"</b>":f[k];
       return "<tr><td>"+(f[0]?f[0]+" "+x.a+(f[1]?"<br><small>"+f[1]+" "+x.tr+"</small>":""):escH(x.b))+"</td><td>"+c(2)+"</td><td>"+c(3)+"</td></tr>";}).join("")
     +"</tbody></table><small>"+escH(x.n)+"</small></div>";
+}
+function permTabHTML(t,l){
+  const td=c=>Array.isArray(c)?escH(c[l==="gl"?1:0])+"<br><small>"+escH(c[2])+"</small>":escH(c);
+  return '<table class="perm-t"><thead><tr>'+t[l].map(c=>"<th>"+escH(c)+"</th>").join("")+"</tr></thead><tbody>"
+    +t.r.map(f=>"<tr>"+f.map(c=>"<td>"+td(c)+"</td>").join("")+"</tr>").join("")+"</tbody></table>";
 }
 // ===== Calculadora de trienios y antigüedad (la fecha se guarda solo en este móvil) =====
 const PERM_ANT_TX={
@@ -3508,7 +3514,7 @@ function renderPermisos(){
     const tab=gi===0&&words.every(w=>PERM_DIAS_K.includes(w));
     if(!its.length&&!tab)return;
     h+='<details class="perm-g"'+(words.length?" open":"")+"><summary>"+escH(g[l])+" ("+its.length+")</summary>"+(tab?permDiasHTML(l):"")
-      +its.map(i=>{const p=i[l];return '<div class="perm-i"><b>'+escH(p[0])+"</b>"+escH(p[1])+(p[2]?"<small>⚠️ "+escH(p[2])+"</small>":"")+"</div>";}).join("")+"</details>";
+      +its.map(i=>{const p=i[l];return '<div class="perm-i"><b>'+escH(p[0])+"</b>"+escH(p[1])+(i.tb?permTabHTML(i.tb,l):"")+(p[2]?"<small>⚠️ "+escH(p[2])+"</small>":"")+"</div>";}).join("")+"</details>";
   });
   document.getElementById("permList").innerHTML=h||'<div class="perm-note">'+escH(u.none)+"</div>";
 }
