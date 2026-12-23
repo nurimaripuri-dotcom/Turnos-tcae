@@ -2254,6 +2254,23 @@ function renderStats(){
   box.innerHTML=h;
 }
 
+// ===== Simulador de vacaciones por quincenas (solo prueba: no guarda nada en el cuadrante) =====
+const VACSIM_TX={
+  es:{t:"🏖 ¿Y si cojo las vacaciones en…?",p:"Toca una o dos quincenas. El número es lo que baja el exceso de horas al año.",now:"Apuntado ahora",sin:"Sin vacaciones",sim:"Con esta prueba",v:"Vacaciones",h:"Horas",j:"Jornada",x:"Exceso",l:"En LDs",w:"Turnos que te ahorras",none:"Elige una quincena para ver el resultado.",del:"Borrar prueba",m:["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"],
+    n:"Es una prueba: no apunta nada en el cuadrante. Sustituye las vacaciones que tengas apuntadas ese año y mantiene tus demás cambios. Las noches que caen en vacaciones no cuentan para la jornada. Usa la jornada CCOO 2026 también para otros años."},
+  gl:{t:"🏖 E se collo as vacacións en…?",p:"Toca unha ou dúas quincenas. O número é o que baixa o exceso de horas ao ano.",now:"Apuntado agora",sin:"Sen vacacións",sim:"Con esta proba",v:"Vacacións",h:"Horas",j:"Xornada",x:"Exceso",l:"En LDs",w:"Quendas que aforras",none:"Elixe unha quincena para ver o resultado.",del:"Borrar proba",m:["Xan","Feb","Mar","Abr","Mai","Xuñ","Xul","Ago","Set","Out","Nov","Dec"],
+    n:"É unha proba: non apunta nada no cadrante. Substitúe as vacacións que teñas apuntadas ese ano e mantén os teus demais cambios. As noites que caen en vacacións non contan para a xornada. Usa a xornada CCOO 2026 tamén para outros anos."}
+};
+let vacSim={y:0,sel:[]},vacSimRender=null;
+function vacSimYear(y){vacSim={y,sel:[]};if(vacSimRender)vacSimRender();}
+function vacSimToggle(q){const s=vacSim.sel,i=s.indexOf(q);if(i>=0)s.splice(i,1);else{s.push(q);if(s.length>2)s.shift();}if(vacSimRender)vacSimRender();}
+function vacSimClear(){vacSim.sel=[];if(vacSimRender)vacSimRender();}
+// Quincena q (0-23): par = días 1-15, impar = del 16 a fin de mes. Devuelve las fechas AAAAMMDD
+function vacSimDays(y,q){
+  const m=q>>1,a=q%2?16:1,b=q%2?new Date(y,m+1,0).getDate():15,r=[];
+  for(let d=a;d<=b;d++)r.push(y+String(m+1).padStart(2,"0")+String(d).padStart(2,"0"));
+  return r;
+}
 function renderResumen(){
   if(userRow===0){document.getElementById("resumenContent").innerHTML='<p style="color:var(--mu);padding:20px">'+t("filaNoEncontrada")+'</p>';return;}
   // Debug: count overrides for this person
@@ -2269,7 +2286,8 @@ function renderResumen(){
     return 1529-3*n;
   }
 
-  function calcYear(yr){
+  // sim (opcional): fechas de vacaciones de prueba, en lugar de las apuntadas
+  function calcYear(yr,sim){
     const counts={M:0,T:0,N:0,V:0,LD:0,LDA:0};
     let d=new Date(yr,0,1);
     while(d.getFullYear()===yr){
@@ -2277,7 +2295,8 @@ function renderResumen(){
       const mon=mondayOf(d);
       const ri=rowFor(me.startRow,mon);
       const ds=yr+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
-      const ov=window.dateOverrides[pi+"_"+ds];
+      let ov=window.dateOverrides[pi+"_"+ds];
+      if(sim){if(sim.has(ds))ov=["V",null];else if(ov&&ov[0]==="V")ov=undefined;}
       const baseCell=ROTA[ri][dow];
       const baseT=baseCell&&Array.isArray(baseCell)?baseCell[0]:(baseCell?baseCell[0]:null);
       // Always count base rotation first
@@ -2360,11 +2379,42 @@ function renderResumen(){
   let html=`<h2 style="font-family:Syne,sans-serif;font-size:1rem;margin-bottom:4px">📊 Resumen de <span style="color:var(--I)">${me.name}</span></h2>`;
   html+=buildTable(year);
   html+=buildTable(year+1);
+  // Simulador: mismas cuentas que la tabla de arriba, cambiando solo las vacaciones
+  vacSimRender=()=>{
+    const box=document.getElementById("vacSimBox");if(!box)return;
+    const x=VACSIM_TX[(typeof lang!=="undefined"&&lang==="gl")?"gl":"es"];
+    if(vacSim.y!==year&&vacSim.y!==year+1)vacSim={y:year+1,sel:[]};
+    const y=vacSim.y,sel=vacSim.sel;
+    const res=c=>{const h=(c.D||0)*14+(c.M||0)*7+(c.T||0)*7+c.N*10,j=ccoo(c.N);return {c,h,j,x:h-j,w:(c.D||0)+(c.M||0)+(c.T||0)+c.N};};
+    const run=qs=>res(calcYear(y,new Set([].concat(...qs.map(q=>vacSimDays(y,q))))));
+    const real=res(calcYear(y)),base=run([]),cur=run(sel),sg=v=>(v>0?"+":"")+v;
+    const bt=(on,act,txt)=>`<button aria-pressed="${on}" onclick="${act}" style="flex:1;padding:7px 2px;border-radius:8px;border:${on?"2px solid var(--I)":"1px solid var(--bd)"};background:${on?"var(--s2)":"var(--s1)"};color:var(--tx);font-family:inherit;font-size:.74rem;line-height:1.35;cursor:pointer">${txt}</button>`;
+    let h=`<h3 style="font-family:Syne,sans-serif;font-size:.95rem;margin:22px 0 6px">${x.t}</h3><p style="font-size:.74rem;color:var(--mu);margin:0 0 8px;line-height:1.4">${x.p}</p>`;
+    h+=`<div style="display:flex;gap:8px;margin-bottom:10px">${[year,year+1].map(v=>bt(v===y,`vacSimYear(${v})`,`<b>${v}</b>`)).join("")}</div>`;
+    h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 12px">';
+    for(let m=0;m<12;m++){
+      h+=`<div style="display:flex;gap:4px;align-items:center"><span style="width:2.3em;flex:none;font-size:.74rem;font-weight:700">${x.m[m]}</span>`
+        +[0,1].map(i=>{const q=m*2+i,on=sel.includes(q);return bt(on,`vacSimToggle(${q})`,`${i?"16–"+new Date(y,m+1,0).getDate():"1–15"}<br><b>−${base.x-run([q]).x}h</b>`);}).join("")+"</div>";
+    }
+    h+="</div>";
+    if(!sel.length)h+=`<p style="font-size:.78rem;margin:10px 0 0">${x.none}</p>`;
+    else{
+      const ref=real.c.V?[x.now,real]:[x.sin,base],td="padding:6px 4px;text-align:center;border-bottom:1px solid var(--bd)";
+      const row=(l,f,b)=>`<tr><td style="${td};text-align:left">${l}</td><td style="${td}">${f(ref[1])}</td><td style="${td};font-weight:${b?800:600}">${f(cur)}</td></tr>`;
+      h+=`<table style="width:100%;border-collapse:collapse;font-size:.8rem;margin-top:12px"><thead><tr style="background:var(--s2)"><th style="${td}"></th><th style="${td}">${ref[0]}</th><th style="${td}">${x.sim}</th></tr></thead><tbody>`
+        +row(x.v,r=>r.c.V+" d")+row(x.w,r=>base.w-r.w)+row(x.h,r=>r.h+"h")+row(x.j,r=>r.j+"h")+row(x.x,r=>sg(r.x)+"h",1)+row(x.l,r=>sg(+(r.x/7).toFixed(1)),1)
+        +`</tbody></table><button onclick="vacSimClear()" style="margin-top:8px;padding:8px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--s2);color:var(--tx);font-family:inherit;font-size:.76rem;cursor:pointer">${x.del}</button>`;
+    }
+    h+=`<p style="font-size:.68rem;color:var(--mu);margin:8px 0 0;line-height:1.45">${x.n}</p>`;
+    box.innerHTML=h;
+  };
+  html+='<div id="vacSimBox"></div>';
   html+=`<div class="disclaimer-box" style="margin-top:16px;padding:12px;border:1px solid #ffc107;border-radius:8px;font-size:.72rem;line-height:1.5">
     ⚠️ <b>Cálculo orientativo.</b> Este resumen puede contener errores. Por favor, consulta con tu supervisor/a antes de tomar decisiones basadas en estos datos.
   </div>`;
   document.getElementById("resumenContent").innerHTML='<div id="statsBox"></div>'+html;
   renderStats();
+  vacSimRender();
 }
 function checkPin(){
   const pin=document.getElementById("pinInput").value.trim();
