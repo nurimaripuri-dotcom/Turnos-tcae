@@ -168,6 +168,13 @@ input[type=text]{width:100%;padding:8px 10px;border-radius:7px;border:1px solid 
   cursor:pointer;
 }
 .grecaptcha-badge{visibility:hidden!important}
+/* Adorno de Navidad (del 1 de diciembre al 6 de enero; lo activa nadalInit) */
+:root.nadal header{position:relative}
+:root.nadal header::after{content:"";position:absolute;left:0;right:0;bottom:-13px;height:18px;pointer-events:none;z-index:5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='18'%3E%3Cpath d='M0 3Q15 9 30 3T60 3T90 3T120 3' fill='none' stroke='%23587058' stroke-width='1.3'/%3E%3Cg stroke='%2300000022'%3E%3Cellipse cx='15' cy='10' rx='3' ry='4.3' fill='%23e53935'/%3E%3Cellipse cx='45' cy='5' rx='3' ry='4.3' fill='%23fbc02d'/%3E%3Cellipse cx='75' cy='10' rx='3' ry='4.3' fill='%2343a047'/%3E%3Cellipse cx='105' cy='5' rx='3' ry='4.3' fill='%231e88e5'/%3E%3C/g%3E%3C/svg%3E") repeat-x}
+.nadal-neve{position:fixed;top:-24px;z-index:60;pointer-events:none;color:#8fb8de;opacity:.75;animation:nadalNeve linear 1 both}
+@keyframes nadalNeve{to{transform:translate(24px,105vh) rotate(220deg)}}
+.nadal-saudo{text-align:center;font-size:.82rem;font-weight:700;padding:4px 0 8px;color:var(--tx)}
+@media (prefers-reduced-motion:reduce){.nadal-neve{display:none}}
 </style>
 </head>
 <body>
@@ -232,6 +239,7 @@ input[type=text]{width:100%;padding:8px 10px;border-radius:7px;border:1px solid 
       <button class="menu-item" id="menuChangeCodeBtn" onclick="closeMenu();changePin()">🔑 Cambiar código</button>
       <button class="menu-item" id="menuLangBtn" onclick="closeMenu();toggleLang()">🌐 Cambiar a Galego</button>
       <button class="menu-item" id="menuThemeBtn" onclick="closeMenu();toggleTheme()">🌙 Modo oscuro</button>
+      <button class="menu-item" id="menuNadalBtn" onclick="closeMenu();nadalToggle()" style="display:none"></button>
       <button class="menu-item" id="menuVideoBtn" onclick="closeMenu();openVideoHelp()">🎥 Vídeo de ayuda</button>
       <button class="menu-item" id="menuPermBtn" onclick="closeMenu();openPermisos()">📋 Permisos y licencias</button>
       <button class="menu-item" id="menuLegalBtn" onclick="closeMenu();showLegalModal(false)">📜 Aviso legal</button>
@@ -715,6 +723,7 @@ function toggleLang(){
 }
 function tabTitles(){return {mi:t("tabMi"),todos:t("tabTce"),props:t("tabCambios"),resumen:t("tabResumen"),enf:t("tabDue"),sugerencias:t("tabSugerencias")};}
 function applyLangStatic(){
+  nadalInit();
   const mPerm=document.getElementById("menuPermBtn"); if(mPerm)mPerm.textContent=lang==="gl"?"📋 Permisos e licenzas":"📋 Permisos y licencias";
   document.getElementById("askNameP").textContent=t("askName");
   document.getElementById("nameInput").placeholder=t("namePh");
@@ -1939,7 +1948,7 @@ function renderMiTurno(){
     if(t==="D")cD++;else if(t==="M")cM++;else if(t==="T")cT++;else if(t==="N")cN++;
   }
 
-  let html=newsBannerHTML()+ldAvisoHTML();  // aviso de novedad arriba del todo (tarjeta "quién está de turno conmigo" retirada)
+  let html=newsBannerHTML()+nadalSaudoHTML()+ldAvisoHTML();  // aviso de novedad arriba del todo (tarjeta "quién está de turno conmigo" retirada)
   // Cabecera compacta: mes + año y contadores en una sola línea
   html+=`<div id="miHead" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;flex-shrink:0;flex-wrap:wrap">
     <span style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800">${MONTHS()[miMonth]} <span style="font-size:.85rem;font-weight:600;color:var(--mu)">${miYear}</span></span>
@@ -3640,6 +3649,31 @@ function openPermisos(){
   renderPermisos();
   document.getElementById("overlayPermisos").classList.add("open");
 }
+// ===== Adorno de Navidad: del 1 de diciembre al 6 de enero, se pone y se quita solo =====
+function nadalEpoca(h){h=h||new Date();const m=h.getMonth(),d=h.getDate();return m===11||(m===0&&d<=6);}
+function nadalOff(){try{return localStorage.getItem("nadal_off")==="1";}catch(e){return false;}}
+function nadalOn(h){return nadalEpoca(h)&&!nadalOff();}
+function nadalToggle(){try{nadalOff()?localStorage.removeItem("nadal_off"):localStorage.setItem("nadal_off","1");}catch(e){}nadalInit(true);render();}
+function nadalInit(neve){
+  const on=nadalOn(),gl=typeof lang!=="undefined"&&lang==="gl",b=document.getElementById("menuNadalBtn"),n=document.querySelector("header h1").firstChild;
+  document.documentElement.classList.toggle("nadal",on);
+  n.nodeValue=n.nodeValue.replace(/🏥|🎄/u,on?"🎄":"🏥");
+  b.style.display=nadalEpoca()?"":"none";
+  b.textContent=on?(gl?"🎄 Quitar adorno de Nadal":"🎄 Quitar adorno de Navidad"):(gl?"🎄 Poñer adorno de Nadal":"🎄 Poner adorno de Navidad");
+  if(on&&neve)for(let i=0;i<14;i++){  // nieva una sola vez al abrir y se borra
+    const e=document.createElement("span");e.className="nadal-neve";e.textContent="❄";e.setAttribute("aria-hidden","true");
+    e.style.cssText=`left:${(i*7+Math.random()*6).toFixed(1)}%;font-size:${10+Math.random()*10|0}px;animation-duration:${(5+Math.random()*4).toFixed(1)}s;animation-delay:${(Math.random()*4).toFixed(1)}s`;
+    e.onanimationend=()=>e.remove();document.body.appendChild(e);setTimeout(()=>e.remove(),14000);
+  }
+}
+// Felicitación en Mi turno solo los días señalados
+function nadalSaudoHTML(h){
+  h=h||new Date();if(!nadalOn(h))return "";
+  const gl=typeof lang!=="undefined"&&lang==="gl",k=(h.getMonth()+1)*100+h.getDate();
+  const t=k===1224||k===1225?(gl?"🎄 Bo Nadal!":"🎄 ¡Feliz Navidad!"):k===1231||k===101?(gl?"🥂 Feliz aninovo!":"🥂 ¡Feliz año nuevo!"):k===105||k===106?(gl?"👑 Felices Reis!":"👑 ¡Felices Reyes!"):"";
+  return t?`<div class="nadal-saudo">${t}</div>`:"";
+}
+nadalInit(true);
 function closePermisos(){document.getElementById("permSearch").blur();document.getElementById("overlayPermisos").classList.remove("open");}
 </script>
 
