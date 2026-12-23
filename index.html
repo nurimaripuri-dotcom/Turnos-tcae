@@ -3322,8 +3322,14 @@ window.onload=()=>{applyLangStatic();if(userName){render();renderMiTurno();showT
 .perm-g summary{padding:12px;cursor:pointer;font-weight:700;font-size:.85rem;color:var(--tx);background:var(--s2)}
 .perm-i{padding:10px 12px;border-top:1px solid var(--bd);font-size:.8rem;line-height:1.5;color:var(--tx)}
 .perm-i b{display:block}
-#permFecha{display:block;width:100%;box-sizing:border-box;margin:6px 0 8px;padding:10px;border-radius:8px;border:1px solid var(--bd);background:var(--s2);color:var(--tx);font-size:16px;font-family:"DM Mono",monospace}
-:root.dark #permFecha{color-scheme:dark}
+.perm-n{display:flex;gap:8px}
+.perm-n label{flex:1;min-width:0}
+.perm-n input,.perm-f input{display:block;width:100%;box-sizing:border-box;margin:4px 0 6px;padding:10px;border-radius:8px;border:1px solid var(--bd);background:var(--s2);color:var(--tx);font-size:16px;font-family:"DM Mono",monospace}
+.perm-f{display:block;margin-top:8px}
+:root.dark .perm-f input{color-scheme:dark}
+.perm-ms{display:flex;gap:8px;margin-bottom:10px}
+.perm-m{flex:1;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--s2);color:var(--tx);font-family:inherit;font-size:.76rem;cursor:pointer}
+.perm-m.on{border:2px solid var(--I);font-weight:700}
 .perm-r{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--bd)}
 .perm-r b{display:inline;text-align:right}
 .perm-t{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:.78rem}
@@ -3406,14 +3412,14 @@ function permDiasHTML(l){
 }
 // ===== Calculadora de trienios y antigüedad (la fecha se guarda solo en este móvil) =====
 const PERM_ANT_TX={
-  es:{g:"⏳ Trienios y antigüedad",f:"Tu fecha de antigüedad reconocida",y:"Años de servicio",t:"Trienios cumplidos",nt:"Próximo trienio",v:"Vacaciones al año",l:"Libre disposición al año",
-    nd:"Próximo día extra",d:"días",vac:"de vacaciones",ld:"de libre disposición",bad:"Revisa la fecha: tiene que ser pasada y de hace menos de 60 años.",del:"Borrar fecha",
-    n:"La fecha se guarda solo en este móvil; nadie más la ve. Usa la antigüedad que te reconoce el Sergas, no la del primer contrato si hubo interrupciones. Orientativo: confirma con Personal desde cuándo se aplican los días extra."},
-  gl:{g:"⏳ Trienios e antigüidade",f:"A túa data de antigüidade recoñecida",y:"Anos de servizo",t:"Trienios cumpridos",nt:"Próximo trienio",v:"Vacacións ao ano",l:"Libre disposición ao ano",
-    nd:"Próximo día extra",d:"días",vac:"de vacacións",ld:"de libre disposición",bad:"Revisa a data: ten que ser pasada e de hai menos de 60 anos.",del:"Borrar data",
-    n:"A data gárdase só neste móbil; ninguén máis a ve. Usa a antigüidade que che recoñece o Sergas, non a do primeiro contrato se houbo interrupcións. Orientativo: confirma con Persoal desde cando se aplican os días extra."}
+  es:{g:"⏳ Trienios y antigüedad",mt:"Tiempo trabajado",mf:"Sé la fecha",ny:"Años",nm:"Meses",dd:"Días",h:"Contado hasta",h1:"¿Solo tienes el total en días? Ponlo todo en Días.",f:"Tu fecha de antigüedad reconocida",y:"Años de servicio",t:"Trienios cumplidos",nt:"Próximo trienio",v:"Vacaciones al año",l:"Libre disposición al año",
+    nd:"Próximo día extra",d:"días",vac:"de vacaciones",ld:"de libre disposición",bad:"Revisa los datos: la fecha no puede ser futura y el total tiene que ser menor de 60 años.",del:"Borrar datos",
+    n:"Se guarda solo en este móvil; nadie más lo ve. Suma los servicios que te reconoce el Sergas, que pueden no coincidir con tu vida laboral. Las próximas fechas suponen que trabajas sin interrupciones desde el día contado; si no, actualiza el total. Orientativo: confirma con Personal."},
+  gl:{g:"⏳ Trienios e antigüidade",mt:"Tempo traballado",mf:"Sei a data",ny:"Anos",nm:"Meses",dd:"Días",h:"Contado ata",h1:"Só tes o total en días? Pono todo en Días.",f:"A túa data de antigüidade recoñecida",y:"Anos de servizo",t:"Trienios cumpridos",nt:"Próximo trienio",v:"Vacacións ao ano",l:"Libre disposición ao ano",
+    nd:"Próximo día extra",d:"días",vac:"de vacacións",ld:"de libre disposición",bad:"Revisa os datos: a data non pode ser futura e o total ten que ser menor de 60 anos.",del:"Borrar datos",
+    n:"Gárdase só neste móbil; ninguén máis o ve. Suma os servizos que che recoñece o Sergas, que poden non coincidir coa túa vida laboral. As próximas datas supoñen que traballas sen interrupcións desde o día contado; se non, actualiza o total. Orientativo: confirma con Persoal."}
 };
-const PERM_ANT_K="calculadora trienio trienios antiguedad antiguidade anos servicio servizo fecha data proximo cuantos cantos dias";
+const PERM_ANT_K="calculadora trienio trienios antiguedad antiguidade anos servicio servizo tiempo tempo trabajado traballado contratos fecha data proximo cuantos cantos dias";
 function permVac(y){return 22+[15,20,25,30].filter(n=>y>=n).length;}
 function permLD(tr){return 6+(tr<6?0:tr<8?2:tr-5);}
 function permAntCalc(iso,hoy){
@@ -3429,26 +3435,55 @@ function permAntCalc(iso,hoy){
   }
   return r;
 }
-function permAntKey(){return "perm_antiguedad_"+userRow;}
-function permAntGet(){try{return localStorage.getItem(permAntKey())||"";}catch(e){return "";}}
-function permAntSet(v){try{v?localStorage.setItem(permAntKey(),v):localStorage.removeItem(permAntKey());}catch(e){}}
-function permAntRes(l,iso){
-  const x=PERM_ANT_TX[l],r=permAntCalc(iso,new Date()); if(!r)return "";
+function permAntKey(){return "perm_antig2_"+userRow;}
+// Datos: m = "t" (tiempo trabajado) o "f" (fecha); y/mo/d = años, meses, días; h = contado hasta; f = fecha reconocida
+function permIso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function permAntGet(){
+  const base={m:"t",y:"",mo:"",d:"",h:permIso(new Date()),f:""};
+  try{
+    const g=JSON.parse(localStorage.getItem(permAntKey())||"null"); if(g)return Object.assign(base,g);
+    const old=localStorage.getItem("perm_antiguedad_"+userRow); if(old)return Object.assign(base,{m:"f",f:old});
+  }catch(e){}
+  return base;
+}
+function permAntSet(o){try{localStorage.removeItem("perm_antiguedad_"+userRow);o?localStorage.setItem(permAntKey(),JSON.stringify(o)):localStorage.removeItem(permAntKey());}catch(e){}}
+// Resta el tiempo trabajado a la fecha "contado hasta": sale la fecha equivalente a haber trabajado todo seguido
+function permAntIso(o){
+  if(o.m==="f")return o.f;
+  const n=v=>Math.max(0,Math.floor(+v||0)),y=n(o.y),mo=n(o.mo),d=n(o.d),m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(o.h||"");
+  if(!m||!(y+mo+d))return "";
+  if(o.h>permIso(new Date())||y>99||mo>1200||d>40000)return "9999-01-01";
+  const k=+m[1]*12+(+m[2]-1)-y*12-mo,yy=Math.floor(k/12),mm=k-yy*12;
+  return permIso(new Date(yy,mm,Math.min(+m[3],new Date(yy,mm+1,0).getDate())-d));
+}
+function permAntHay(o){return !!(o.m==="f"?o.f:(+o.y||+o.mo||+o.d));}
+function permAntRes(l,o){
+  const x=PERM_ANT_TX[l],r=permAntCalc(permAntIso(o),new Date()); if(!r)return "";
   if(r.bad)return "<small>⚠️ "+escH(x.bad)+"</small>";
   const f=d=>String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear();
   const row=(a,b)=>'<div class="perm-r"><span>'+escH(a)+"</span><b>"+escH(b)+"</b></div>";
   const ex=[r.dv?"+"+r.dv+" "+x.vac:"",r.dl?"+"+r.dl+" "+x.ld:""].filter(Boolean).join(" · ");
   return row(x.y,r.y)+row(x.t,r.tr)+row(x.nt,f(r.nextTr))+row(x.v,r.vac+" "+x.d)+row(x.l,r.ld+" "+x.d)+(r.next?row(x.nd,f(r.next)+": "+ex):"");
 }
-function permAntInput(v){
-  permAntSet(v);
-  document.getElementById("permAntRes").innerHTML=permAntRes(PERM_UI[lang]?lang:"es",v);
-  document.getElementById("permAntDel").style.display=v?"inline":"none";
+function permAntInput(k,v){
+  const o=permAntGet(); o[k]=v; permAntSet(o);
+  if(k==="m"){document.getElementById("permAntBox").innerHTML=permAntBox(PERM_UI[lang]?lang:"es",o);return;}
+  document.getElementById("permAntRes").innerHTML=permAntRes(PERM_UI[lang]?lang:"es",o);
+  document.getElementById("permAntDel").style.display=permAntHay(o)?"inline-block":"none";
+}
+function permAntDel(){permAntSet(null);document.getElementById("permAntBox").innerHTML=permAntBox(PERM_UI[lang]?lang:"es",permAntGet());}
+function permAntBox(l,o){
+  const x=PERM_ANT_TX[l];
+  const bt=(m,s)=>'<button class="perm-m'+(o.m===m?" on":"")+'" aria-pressed="'+(o.m===m)+'" onclick="permAntInput(\'m\',\''+m+'\')">'+escH(s)+"</button>";
+  const num=(k,s)=>'<label>'+escH(s)+'<input id="permN_'+k+'" type="number" inputmode="numeric" min="0" placeholder="0" value="'+escH(o[k])+'" oninput="permAntInput(\''+k+'\',this.value)"></label>';
+  const dat=(k,s)=>'<label class="perm-f">'+escH(s)+'<input id="permN_'+k+'" type="date" value="'+escH(o[k])+'" oninput="permAntInput(\''+k+'\',this.value)"></label>';
+  return '<div class="perm-ms">'+bt("t",x.mt)+bt("f",x.mf)+"</div>"
+    +(o.m==="t"?'<div class="perm-n">'+num("y",x.ny)+num("mo",x.nm)+num("d",x.dd)+"</div><small>"+escH(x.h1)+"</small>"+dat("h",x.h):dat("f",x.f))
+    +'<div id="permAntRes">'+permAntRes(l,o)+"</div><small>🔒 "+escH(x.n)+"</small>"
+    +'<button id="permAntDel" class="perm-m" onclick="permAntDel()" style="flex:none;margin-top:8px;display:'+(permAntHay(o)?"inline-block":"none")+'">'+escH(x.del)+"</button>";
 }
 function permAntHTML(l,open){
-  const x=PERM_ANT_TX[l],v=permAntGet();
-  return '<details class="perm-g"'+(open?" open":"")+"><summary>"+escH(x.g)+'</summary><div class="perm-i"><label for="permFecha">'+escH(x.f)+'</label><input id="permFecha" type="date" value="'+escH(v)+'" oninput="permAntInput(this.value)">'
-    +'<div id="permAntRes">'+permAntRes(l,v)+"</div><small>🔒 "+escH(x.n)+'</small><button id="permAntDel" onclick="document.getElementById(\'permFecha\').value=\'\';permAntInput(\'\')" style="display:'+(v?"inline":"none")+';margin-top:8px;padding:6px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--s2);color:var(--tx);font-family:inherit;font-size:.74rem">'+escH(x.del)+"</button></div></details>";
+  return '<details class="perm-g"'+(open?" open":"")+"><summary>"+escH(PERM_ANT_TX[l].g)+'</summary><div class="perm-i" id="permAntBox">'+permAntBox(l,permAntGet())+"</div></details>";
 }
 function permNorm(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
 function permUI(){return PERM_UI[lang]||PERM_UI.es;}
