@@ -1656,9 +1656,11 @@ document.addEventListener("click",()=>document.getElementById("logPopup").style.
 function changeYear(d){
   currentYear+=d;
   miYear=currentYear;
+  miMonth=d>0?0:11;  // al avanzar de año, enero; al retroceder, diciembre
   render();
   try{renderMiTurno();}catch(e){}
   if(currentTab==="enf")renderEnfermeras();
+  ["wrap","wrapEnf","wrapTce"].forEach(id=>{const w=document.getElementById(id);if(w)w.scrollLeft=d>0?0:w.scrollWidth;});
 }
 // Al pasar de año deslizando en Mi turno, el año de arriba y las tablas lo siguen
 function syncYearFromMi(){
