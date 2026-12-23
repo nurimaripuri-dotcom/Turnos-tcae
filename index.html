@@ -2291,7 +2291,7 @@ function ldAvisoHTML(hoy){
     const q=localStorage.getItem("ld_quedan_"+userRow+"_"+y);if(q!==null&&+q<=0)return "";
     if(hoy.getTime()-(+localStorage.getItem("ld_aviso_"+userRow)||0)<7*864e5)return "";
   }catch(e){}
-  const x=VACSIM_TX[(typeof lang!=="undefined"&&lang==="gl")?"gl":"es"];
+  let x;try{x=VACSIM_TX[lang==="gl"?"gl":"es"];}catch(e){return "";}  // aún cargando: saldrá al repintar
   return `<div id="ldAviso" style="display:flex;gap:6px;align-items:center;margin:0 0 10px;padding:10px 12px;border:1px solid #ffc107;border-left-width:5px;border-radius:10px;background:var(--s1);color:var(--tx);font-size:.8rem;line-height:1.4"><span onclick="showTab('resumen')" style="flex:1;cursor:pointer">⏰ ${x.av(y,d)}</span><button onclick="ldAvisoCerrar()" aria-label="${lang==="gl"?"Pechar":"Cerrar"}" style="border:none;background:transparent;color:var(--mu);font-size:1.1rem;padding:6px 8px;cursor:pointer">✕</button></div>`;
 }
 function ldAvisoCerrar(){try{localStorage.setItem("ld_aviso_"+userRow,Date.now());}catch(e){}const e=document.getElementById("ldAviso");if(e)e.remove();}
@@ -2322,6 +2322,45 @@ function vacSimKey(d){return d.getFullYear()+String(d.getMonth()+1).padStart(2,"
 function vacSimLabel(y,k,ms){
   const r=vacSimDates(y,k),a=r[0],b=r[r.length-1],f=d=>ms[d.getMonth()].toLowerCase();
   return a.getMonth()===b.getMonth()?(a.getDate()===b.getDate()?"":a.getDate()+"–")+b.getDate()+" "+f(b):a.getDate()+" "+f(a)+"–"+b.getDate()+" "+f(b);
+}
+// ===== Adorno de Navidad: del 1 de diciembre al 6 de enero, se pone y se quita solo =====
+function nadalEpoca(h){h=h||new Date();const m=h.getMonth(),d=h.getDate();return m===11||(m===0&&d<=6);}
+function nadalOff(){try{return localStorage.getItem("nadal_off")==="1";}catch(e){return false;}}
+function nadalOn(h){return nadalEpoca(h)&&!nadalOff();}
+function nadalToggle(){try{nadalOff()?localStorage.removeItem("nadal_off"):localStorage.setItem("nadal_off","1");}catch(e){}nadalInit(true);render();}
+function nadalInit(neve){
+  const on=nadalOn(),gl=typeof lang!=="undefined"&&lang==="gl",b=document.getElementById("menuNadalBtn"),n=document.querySelector("header h1").firstChild;
+  document.documentElement.classList.toggle("nadal",on);
+  n.nodeValue=n.nodeValue.replace(/🏥|🎄/u,on?"🎄":"🏥");
+  b.style.display=nadalEpoca()?"":"none";
+  b.textContent=on?(gl?"🎄 Quitar adorno de Nadal":"🎄 Quitar adorno de Navidad"):(gl?"🎄 Poñer adorno de Nadal":"🎄 Poner adorno de Navidad");
+  if(on&&neve)for(let i=0;i<14;i++){  // nieva una sola vez al abrir y se borra
+    const e=document.createElement("span");e.className="nadal-neve";e.textContent="❄";e.setAttribute("aria-hidden","true");
+    e.style.cssText=`left:${(i*7+Math.random()*6).toFixed(1)}%;font-size:${10+Math.random()*10|0}px;animation-duration:${(5+Math.random()*4).toFixed(1)}s;animation-delay:${(Math.random()*4).toFixed(1)}s`;
+    e.onanimationend=()=>e.remove();document.body.appendChild(e);setTimeout(()=>e.remove(),14000);
+  }
+}
+// Felicitación en Mi turno solo los días señalados
+function nadalSaudoHTML(h){
+  h=h||new Date();if(!nadalOn(h))return "";
+  const gl=typeof lang!=="undefined"&&lang==="gl",k=(h.getMonth()+1)*100+h.getDate();
+  const t=k===1224||k===1225?(gl?"🎄 Bo Nadal!":"🎄 ¡Feliz Navidad!"):k===1231||k===101?(gl?"🥂 Feliz aninovo!":"🥂 ¡Feliz año nuevo!"):k===105||k===106?(gl?"👑 Felices Reis!":"👑 ¡Felices Reyes!"):"";
+  return t?`<div class="nadal-saudo">${t}</div>`:"";
+}
+// Felicitación con el nombre al abrir la app: una vez al día, del 20 de diciembre al 6 de enero
+function nadalBenvida(h){
+  h=h||new Date();const k=(h.getMonth()+1)*100+h.getDate();
+  if(!nadalOn(h)||(k>106&&k<1220)||document.getElementById("nadalBenvida"))return;
+  const nome=(typeof isPartner!=="undefined"&&isPartner)?"Yoli":userName;if(!nome)return;
+  const key="nadal_benvida_"+nome,hoxe=h.getFullYear()+"-"+k;
+  try{if(localStorage.getItem(key)===hoxe)return;localStorage.setItem(key,hoxe);}catch(e){}
+  const gl=typeof lang!=="undefined"&&lang==="gl",[ico,msx]=k>=1220?["🎄",gl?"Bo Nadal e próspero aninovo":"Feliz Navidad y próspero año nuevo"]:k>=105?["👑",gl?"Felices Reis":"Felices Reyes"]:["🥂",gl?"Feliz aninovo":"Feliz año nuevo"];
+  const e=document.createElement("div");e.id="nadalBenvida";e.setAttribute("role","dialog");
+  e.innerHTML='<div><div class="ico"></div><p class="msx"></p><p class="nome"></p><small></small></div>';
+  e.querySelector(".ico").textContent=ico;e.querySelector(".msx").textContent=msx+",";e.querySelector(".nome").textContent=nome+"!";
+  if(!gl)e.querySelector(".msx").textContent="¡"+msx+",";
+  e.querySelector("small").textContent=gl?"Toca para pechar":"Toca para cerrar";
+  e.onclick=()=>e.remove();document.body.appendChild(e);setTimeout(()=>e.remove(),6000);
 }
 function renderResumen(){
   if(userRow===0){document.getElementById("resumenContent").innerHTML='<p style="color:var(--mu);padding:20px">'+t("filaNoEncontrada")+'</p>';return;}
@@ -3658,45 +3697,6 @@ function openPermisos(){
   s.value="";s.placeholder=u.ph;s.setAttribute("aria-label",u.ph);
   renderPermisos();
   document.getElementById("overlayPermisos").classList.add("open");
-}
-// ===== Adorno de Navidad: del 1 de diciembre al 6 de enero, se pone y se quita solo =====
-function nadalEpoca(h){h=h||new Date();const m=h.getMonth(),d=h.getDate();return m===11||(m===0&&d<=6);}
-function nadalOff(){try{return localStorage.getItem("nadal_off")==="1";}catch(e){return false;}}
-function nadalOn(h){return nadalEpoca(h)&&!nadalOff();}
-function nadalToggle(){try{nadalOff()?localStorage.removeItem("nadal_off"):localStorage.setItem("nadal_off","1");}catch(e){}nadalInit(true);render();}
-function nadalInit(neve){
-  const on=nadalOn(),gl=typeof lang!=="undefined"&&lang==="gl",b=document.getElementById("menuNadalBtn"),n=document.querySelector("header h1").firstChild;
-  document.documentElement.classList.toggle("nadal",on);
-  n.nodeValue=n.nodeValue.replace(/🏥|🎄/u,on?"🎄":"🏥");
-  b.style.display=nadalEpoca()?"":"none";
-  b.textContent=on?(gl?"🎄 Quitar adorno de Nadal":"🎄 Quitar adorno de Navidad"):(gl?"🎄 Poñer adorno de Nadal":"🎄 Poner adorno de Navidad");
-  if(on&&neve)for(let i=0;i<14;i++){  // nieva una sola vez al abrir y se borra
-    const e=document.createElement("span");e.className="nadal-neve";e.textContent="❄";e.setAttribute("aria-hidden","true");
-    e.style.cssText=`left:${(i*7+Math.random()*6).toFixed(1)}%;font-size:${10+Math.random()*10|0}px;animation-duration:${(5+Math.random()*4).toFixed(1)}s;animation-delay:${(Math.random()*4).toFixed(1)}s`;
-    e.onanimationend=()=>e.remove();document.body.appendChild(e);setTimeout(()=>e.remove(),14000);
-  }
-}
-// Felicitación en Mi turno solo los días señalados
-function nadalSaudoHTML(h){
-  h=h||new Date();if(!nadalOn(h))return "";
-  const gl=typeof lang!=="undefined"&&lang==="gl",k=(h.getMonth()+1)*100+h.getDate();
-  const t=k===1224||k===1225?(gl?"🎄 Bo Nadal!":"🎄 ¡Feliz Navidad!"):k===1231||k===101?(gl?"🥂 Feliz aninovo!":"🥂 ¡Feliz año nuevo!"):k===105||k===106?(gl?"👑 Felices Reis!":"👑 ¡Felices Reyes!"):"";
-  return t?`<div class="nadal-saudo">${t}</div>`:"";
-}
-// Felicitación con el nombre al abrir la app: una vez al día, del 20 de diciembre al 6 de enero
-function nadalBenvida(h){
-  h=h||new Date();const k=(h.getMonth()+1)*100+h.getDate();
-  if(!nadalOn(h)||(k>106&&k<1220)||document.getElementById("nadalBenvida"))return;
-  const nome=(typeof isPartner!=="undefined"&&isPartner)?"Yoli":userName;if(!nome)return;
-  const key="nadal_benvida_"+nome,hoxe=h.getFullYear()+"-"+k;
-  try{if(localStorage.getItem(key)===hoxe)return;localStorage.setItem(key,hoxe);}catch(e){}
-  const gl=typeof lang!=="undefined"&&lang==="gl",[ico,msx]=k>=1220?["🎄",gl?"Bo Nadal e próspero aninovo":"Feliz Navidad y próspero año nuevo"]:k>=105?["👑",gl?"Felices Reis":"Felices Reyes"]:["🥂",gl?"Feliz aninovo":"Feliz año nuevo"];
-  const e=document.createElement("div");e.id="nadalBenvida";e.setAttribute("role","dialog");
-  e.innerHTML='<div><div class="ico"></div><p class="msx"></p><p class="nome"></p><small></small></div>';
-  e.querySelector(".ico").textContent=ico;e.querySelector(".msx").textContent=msx+",";e.querySelector(".nome").textContent=nome+"!";
-  if(!gl)e.querySelector(".msx").textContent="¡"+msx+",";
-  e.querySelector("small").textContent=gl?"Toca para pechar":"Toca para cerrar";
-  e.onclick=()=>e.remove();document.body.appendChild(e);setTimeout(()=>e.remove(),6000);
 }
 nadalInit(true);
 function closePermisos(){document.getElementById("permSearch").blur();document.getElementById("overlayPermisos").classList.remove("open");}
