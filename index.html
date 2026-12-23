@@ -3322,6 +3322,10 @@ window.onload=()=>{applyLangStatic();if(userName){render();renderMiTurno();showT
 .perm-g summary{padding:12px;cursor:pointer;font-weight:700;font-size:.85rem;color:var(--tx);background:var(--s2)}
 .perm-i{padding:10px 12px;border-top:1px solid var(--bd);font-size:.8rem;line-height:1.5;color:var(--tx)}
 .perm-i b{display:block}
+.perm-t{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:.78rem}
+.perm-t th,.perm-t td{border:1px solid var(--bd);padding:6px 4px;text-align:center;color:var(--tx)}
+.perm-t th{background:var(--s2)}
+.perm-t td small{display:inline;font-size:.7rem}
 .perm-i small{display:block;color:var(--mu);font-size:.72rem;margin-top:2px}
 </style>
 <div class="overlay" id="overlayPermisos" onclick="if(event.target===this)closePermisos()">
@@ -3380,16 +3384,33 @@ const PERM_DATA=[
   {es:["Violencia de género","El tiempo indispensable"],gl:["Violencia de xénero","O tempo indispensable"]}
  ]}
 ];
+// Tabla "¿Cuántos días me corresponden?": [años, trienios o 0, total vacaciones, total libre disposición]
+const PERM_DIAS=[[0,0,22,6],[15,0,23,6],[18,6,23,8],[20,0,24,8],[24,8,24,9],[25,0,25,9],[27,9,25,10],[30,10,26,11]];
+const PERM_DIAS_TX={
+  es:{t:"¿Cuántos días me corresponden?",h:["Antigüedad","Vacaciones","Libre disp."],b:"Menos de 15 años",a:"años",tr:"trienios",
+    n:"Totales por año. A partir de 30 años, cada trienio más suma 1 día de libre disposición. Fuentes: CIG-Saúde y cartel de UGT."},
+  gl:{t:"Cantos días me corresponden?",h:["Antigüidade","Vacacións","Libre disp."],b:"Menos de 15 anos",a:"anos",tr:"trienios",
+    n:"Totais por ano. A partir de 30 anos, cada trienio máis suma 1 día de libre disposición. Fontes: CIG-Saúde e cartel de UGT."}
+};
+const PERM_DIAS_K="cuantos cantos dias me corresponden antiguedad antiguidade trienio trienios anos vacaciones vacacions libre disposicion ld tabla taboa ugt";
+function permDiasHTML(l){
+  const x=PERM_DIAS_TX[l];
+  return '<div class="perm-i"><b>'+escH(x.t)+'</b><table class="perm-t"><thead><tr>'+x.h.map(c=>"<th>"+escH(c)+"</th>").join("")+"</tr></thead><tbody>"
+    +PERM_DIAS.map((f,i)=>{const p=PERM_DIAS[i-1];const c=k=>p&&f[k]!==p[k]?"<b>"+f[k]+"</b>":f[k];
+      return "<tr><td>"+(f[0]?f[0]+" "+x.a+(f[1]?"<br><small>"+f[1]+" "+x.tr+"</small>":""):escH(x.b))+"</td><td>"+c(2)+"</td><td>"+c(3)+"</td></tr>";}).join("")
+    +"</tbody></table><small>"+escH(x.n)+"</small></div>";
+}
 function permNorm(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
 function permUI(){return PERM_UI[lang]||PERM_UI.es;}
 function renderPermisos(){
   const l=PERM_UI[lang]?lang:"es",u=permUI();
   const words=permNorm(document.getElementById("permSearch").value).split(/\s+/).filter(Boolean);
   let h="";
-  PERM_DATA.forEach(g=>{
+  PERM_DATA.forEach((g,gi)=>{
     const its=g.items.filter(i=>{const s=permNorm(i.es.join(" ")+" "+i.gl.join(" ")+" "+(i.k||""));return words.every(w=>s.includes(w));});
-    if(!its.length)return;
-    h+='<details class="perm-g"'+(words.length?" open":"")+"><summary>"+escH(g[l])+" ("+its.length+")</summary>"
+    const tab=gi===0&&words.every(w=>PERM_DIAS_K.includes(w));
+    if(!its.length&&!tab)return;
+    h+='<details class="perm-g"'+(words.length?" open":"")+"><summary>"+escH(g[l])+" ("+its.length+")</summary>"+(tab?permDiasHTML(l):"")
       +its.map(i=>{const p=i[l];return '<div class="perm-i"><b>'+escH(p[0])+"</b>"+escH(p[1])+(p[2]?"<small>⚠️ "+escH(p[2])+"</small>":"")+"</div>";}).join("")+"</details>";
   });
   document.getElementById("permList").innerHTML=h||'<div class="perm-note">'+escH(u.none)+"</div>";
