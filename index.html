@@ -2256,11 +2256,16 @@ function renderStats(){
 
 // ===== Simulador de vacaciones por quincenas y semanas (solo prueba: no guarda nada en el cuadrante) =====
 const VACSIM_TX={
-  es:{t:"🏖 ¿Y si cojo las vacaciones en…?",base:"Cómputo por tu turno base del rotatorio: los cambios no cuentan.",qs:"Quincenas",ws:"Semanas sueltas",p:"Toca quincenas, semanas sueltas (de lunes a domingo) o mezcla las dos. El número es lo que baja el exceso de horas al año.",now:"Apuntado ahora",sin:"Sin vacaciones",sim:"Con esta prueba",v:"Días naturales",h:"Horas",j:"Jornada",x:"Exceso",l:"LDs pendientes",ld:(a,b,c)=>`LDs: ${a} por exceso − ${b} disfrutados = ${c} pendientes.`,lt:"📋 LDs por coger",lh:["Año","Por exceso","Anotados","Sin anotar","Quedan"],ln:"Anotados: los LD de ese año más los LDA (LD del año pasado) puestos al año siguiente. Si cogiste alguno y no lo pusiste en el turno, escribe cuántos en «Sin anotar»: se guarda solo en este móvil. El exceso baja al anotar las vacaciones, así que un año sin ellas sale más alto de lo real.",mas:"Son más días que un mes entero (31). Comprueba con Personal cuántos te corresponden.",w:"Turnos que te ahorras",none:"Elige una quincena o semana para ver el resultado.",del:"Borrar prueba",m:["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"],
+  es:{t:"🏖 ¿Y si cojo las vacaciones en…?",base:"Cómputo por tu turno base del rotatorio: los cambios no cuentan.",qs:"Quincenas",ws:"Semanas sueltas",p:"Toca quincenas, semanas sueltas (de lunes a domingo) o mezcla las dos. El número es lo que baja el exceso de horas al año.",now:"Apuntado ahora",sin:"Sin vacaciones",sim:"Con esta prueba",v:"Días naturales",h:"Horas",j:"Jornada",x:"Exceso",l:"LDs pendientes",ld:(a,b,c)=>`LDs: ${a} por exceso − ${b} disfrutados = ${c} pendientes.`,nc:y=>`⚠️ En ${y} cambió el rotatorio, así que el exceso y los LDs de ese año no se pueden calcular aquí. Los turnos y horas tampoco son exactos.`,lm:y=>`${y}: el rotatorio cambió ese año y no se puede calcular. Escribe en «Por exceso» los LDs que te quedaban al acabar ${y} (pregúntalo en Supervisión) y se irán restando los LDA que anotes en ${y+1}.`,lt:"📋 LDs por coger",lh:["Año","Por exceso","Anotados","Sin anotar","Quedan"],ln:"Anotados: los LD de ese año más los LDA (LD del año pasado) puestos al año siguiente. Si cogiste alguno y no lo pusiste en el turno, escribe cuántos en «Sin anotar»: se guarda solo en este móvil. El exceso baja al anotar las vacaciones, así que un año sin ellas sale más alto de lo real.",mas:"Son más días que un mes entero (31). Comprueba con Personal cuántos te corresponden.",w:"Turnos que te ahorras",none:"Elige una quincena o semana para ver el resultado.",del:"Borrar prueba",m:["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"],
     n:"Es una prueba: no apunta nada en el cuadrante. Sustituye las vacaciones que tengas apuntadas ese año. Las noches que caen en vacaciones no cuentan para la jornada. Usa la jornada CCOO 2026 también para otros años."},
-  gl:{t:"🏖 E se collo as vacacións en…?",base:"Cómputo pola túa quenda base do rotatorio: os cambios non contan.",qs:"Quincenas",ws:"Semanas soltas",p:"Toca quincenas, semanas soltas (de luns a domingo) ou mestura as dúas. O número é o que baixa o exceso de horas ao ano.",now:"Apuntado agora",sin:"Sen vacacións",sim:"Con esta proba",v:"Días naturais",h:"Horas",j:"Xornada",x:"Exceso",l:"LDs pendentes",ld:(a,b,c)=>`LDs: ${a} por exceso − ${b} gozados = ${c} pendentes.`,lt:"📋 LDs por coller",lh:["Ano","Por exceso","Anotados","Sen anotar","Quedan"],ln:"Anotados: os LD dese ano máis os LDA (LD do ano pasado) postos no ano seguinte. Se colliches algún e non o puxeches na quenda, escribe cantos en «Sen anotar»: gárdase só neste móbil. O exceso baixa ao anotar as vacacións, así que un ano sen elas sae máis alto do real.",mas:"Son máis días ca un mes enteiro (31). Comproba con Persoal cantos che corresponden.",w:"Quendas que aforras",none:"Elixe unha quincena ou semana para ver o resultado.",del:"Borrar proba",m:["Xan","Feb","Mar","Abr","Mai","Xuñ","Xul","Ago","Set","Out","Nov","Dec"],
+  gl:{t:"🏖 E se collo as vacacións en…?",base:"Cómputo pola túa quenda base do rotatorio: os cambios non contan.",qs:"Quincenas",ws:"Semanas soltas",p:"Toca quincenas, semanas soltas (de luns a domingo) ou mestura as dúas. O número é o que baixa o exceso de horas ao ano.",now:"Apuntado agora",sin:"Sen vacacións",sim:"Con esta proba",v:"Días naturais",h:"Horas",j:"Xornada",x:"Exceso",l:"LDs pendentes",ld:(a,b,c)=>`LDs: ${a} por exceso − ${b} gozados = ${c} pendentes.`,nc:y=>`⚠️ En ${y} cambiou o rotatorio, así que o exceso e os LDs dese ano non se poden calcular aquí. As quendas e horas tampouco son exactas.`,lm:y=>`${y}: o rotatorio cambiou ese ano e non se pode calcular. Escribe en «Por exceso» os LDs que che quedaban ao rematar ${y} (pregúntao en Supervisión) e iranse restando os LDA que anotes en ${y+1}.`,lt:"📋 LDs por coller",lh:["Ano","Por exceso","Anotados","Sen anotar","Quedan"],ln:"Anotados: os LD dese ano máis os LDA (LD do ano pasado) postos no ano seguinte. Se colliches algún e non o puxeches na quenda, escribe cantos en «Sen anotar»: gárdase só neste móbil. O exceso baixa ao anotar as vacacións, así que un ano sen elas sae máis alto do real.",mas:"Son máis días ca un mes enteiro (31). Comproba con Persoal cantos che corresponden.",w:"Quendas que aforras",none:"Elixe unha quincena ou semana para ver o resultado.",del:"Borrar proba",m:["Xan","Feb","Mar","Abr","Mai","Xuñ","Xul","Ago","Set","Out","Nov","Dec"],
     n:"É unha proba: non apunta nada no cadrante. Substitúe as vacacións que teñas apuntadas ese ano. As noites que caen en vacacións non contan para a xornada. Usa a xornada CCOO 2026 tamén para outros anos."}
 };
+const COMPUTO_DESDE=2027; // en 2026 cambió el rotatorio: ese año no se puede calcular con el actual
+// Año sin cálculo: LDs que quedaban al acabarlo, escritos a mano (solo en este móvil)
+function ldManKey(y){return "ld_quedaban_"+userRow+"_"+y;}
+function ldManGet(y){try{const v=localStorage.getItem(ldManKey(y));return v===null?null:Math.max(0,parseFloat(v)||0);}catch(e){return null;}}
+function ldManSet(y,v){const n=parseFloat(String(v).replace(",","."));try{n>=0?localStorage.setItem(ldManKey(y),n):localStorage.removeItem(ldManKey(y));}catch(e){}renderResumen();}
 // LDs disfrutados y no anotados en el turno, por año al que pertenecen (solo en este móvil)
 function ldSinKey(y){return "ld_sin_anotar_"+userRow+"_"+y;}
 function ldSinGet(y){try{return Math.max(0,parseFloat(localStorage.getItem(ldSinKey(y)))||0);}catch(e){return 0;}}
@@ -2349,7 +2354,7 @@ function renderResumen(){
     const jornada=ccoo(c.N);
     const exceso=horas-jornada;
     const goz=c.LD+ldFuera(yr),pend=exceso/7-goz,lds=pend.toFixed(1);  // los LDA restan del año al que pertenecen, no de este
-    const col=exceso>=0?"#2e7d32":"#c62828";
+    const col=exceso>=0?"#2e7d32":"#c62828",ok=yr>=COMPUTO_DESDE;
     let html=`<h3 style="font-family:Syne,sans-serif;font-size:.9rem;margin:16px 0 8px">${yr}</h3>`;
     html+='<table style="width:100%;border-collapse:collapse;font-size:.78rem">';
     html+='<thead><tr style="background:var(--s2);border-bottom:2px solid var(--bd)">';
@@ -2373,9 +2378,10 @@ function renderResumen(){
     html+=`<td style="text-align:center;padding:6px">${c.LD}</td>`;
     html+=`<td style="text-align:center;padding:6px">${c.LDA}</td>`;
     html+=`<td style="text-align:center;padding:6px">${horas}h</td>`;
-    html+=`<td style="text-align:center;padding:6px;color:${col}">${exceso>=0?"+":""}${exceso}h</td>`;
-    html+=`<td style="text-align:center;padding:6px;font-weight:700;color:${pend>=0?"#2e7d32":"#c62828"}">${pend>=0?"+":""}${lds}</td>`;
+    html+=`<td style="text-align:center;padding:6px;color:${ok?col:"var(--mu)"}">${ok?(exceso>=0?"+":"")+exceso+"h":"—"}</td>`;
+    html+=`<td style="text-align:center;padding:6px;font-weight:700;color:${!ok?"var(--mu)":pend>=0?"#2e7d32":"#c62828"}">${ok?(pend>=0?"+":"")+lds:"—"}</td>`;
     html+='</tr></tbody></table>';
+    if(!ok)return html+`<p style="font-size:.7rem;color:var(--mu);margin-top:4px;line-height:1.45">${VACSIM_TX[(typeof lang!=="undefined"&&lang==="gl")?"gl":"es"].nc(yr)}</p>`;
     html+=`<p style="font-size:.7rem;color:var(--mu);margin-top:4px">Jornada CCOO 2026 (${c.N} noches): ${jornada}h · Horas: ${horas}h<br>${VACSIM_TX[(typeof lang!=="undefined"&&lang==="gl")?"gl":"es"].ld((exceso/7).toFixed(1),goz,lds)}</p>`;
     return html;
   }
@@ -2389,26 +2395,28 @@ function renderResumen(){
   {
     const x=VACSIM_TX[(typeof lang!=="undefined"&&lang==="gl")?"gl":"es"],td="padding:6px 3px;text-align:center;border-bottom:1px solid var(--bd)";
     html+=`<h3 style="font-family:Syne,sans-serif;font-size:.95rem;margin:22px 0 6px">${x.lt}</h3><table style="width:100%;border-collapse:collapse;font-size:.78rem"><thead><tr style="background:var(--s2)">${x.lh.map(c=>`<th style="${td}">${c}</th>`).join("")}</tr></thead><tbody>`;
+    const inp=(l,v,f)=>`<input type="number" inputmode="decimal" min="0" step="any" aria-label="${l}" placeholder="${v===null?"?":0}" value="${v||(v===0&&f.startsWith("ldMan")?0:"")}" onchange="${f}" style="width:3.6em;box-sizing:border-box;padding:6px 4px;text-align:center;border-radius:8px;border:1px solid var(--bd);background:var(--s1);color:var(--tx);font-size:16px;font-family:inherit">`,notas=[];
     [year-1,year,year+1].filter(y=>y>=2026).forEach(y=>{
-      const c=calcYear(y),ex=((c.D||0)*14+(c.M||0)*7+(c.T||0)*7+c.N*10-ccoo(c.N))/7,an=c.LD+calcYear(y+1).LDA,si=ldSinGet(y),q=ex-an-si;
-      html+=`<tr><td style="${td};font-weight:700">${y}</td><td style="${td}">${ex.toFixed(1)}</td><td style="${td}">${an}</td>`
-        +`<td style="${td}"><input type="number" inputmode="decimal" min="0" step="any" aria-label="${x.lh[3]} ${y}" placeholder="0" value="${si||""}" onchange="ldSinSet(${y},this.value)" style="width:3.6em;box-sizing:border-box;padding:6px 4px;text-align:center;border-radius:8px;border:1px solid var(--bd);background:var(--s1);color:var(--tx);font-size:16px;font-family:inherit"></td>`
-        +`<td style="${td};font-weight:800;color:${q>=0?"#2e7d32":"#c62828"}">${q.toFixed(1)}</td></tr>`;
+      const c=calcYear(y),ex=((c.D||0)*14+(c.M||0)*7+(c.T||0)*7+c.N*10-ccoo(c.N))/7,ok=y>=COMPUTO_DESDE,man=ok?null:ldManGet(y),an=(ok?c.LD:0)+calcYear(y+1).LDA,si=ldSinGet(y),q=ok?ex-an-si:man===null?null:man-an-si;
+      if(!ok)notas.push(x.lm(y));
+      html+=`<tr><td style="${td};font-weight:700">${y}</td><td style="${td}">${ok?ex.toFixed(1):inp(x.lh[1]+" "+y,man,`ldManSet(${y},this.value)`)}</td><td style="${td}">${an}</td>`
+        +`<td style="${td}">${inp(x.lh[3]+" "+y,si,`ldSinSet(${y},this.value)`)}</td>`
+        +`<td style="${td};font-weight:800;color:${q===null?"var(--mu)":q>=0?"#2e7d32":"#c62828"}">${q===null?"—":q.toFixed(1)}</td></tr>`;
     });
-    html+=`</tbody></table><p style="font-size:.68rem;color:var(--mu);margin:6px 0 0;line-height:1.45">${x.ln}</p>`;
+    html+=`</tbody></table><p style="font-size:.68rem;color:var(--mu);margin:6px 0 0;line-height:1.45">${notas.concat(x.ln).join("<br><br>")}</p>`;
   }
   // Simulador: mismas cuentas que la tabla de arriba, cambiando solo las vacaciones
   vacSimRender=()=>{
     const box=document.getElementById("vacSimBox");if(!box)return;
     const x=VACSIM_TX[(typeof lang!=="undefined"&&lang==="gl")?"gl":"es"];
-    if(vacSim.y!==year&&vacSim.y!==year+1)vacSim={y:year+1,mode:vacSim.mode,sel:[]};
+    if((vacSim.y!==year&&vacSim.y!==year+1)||vacSim.y<COMPUTO_DESDE)vacSim={y:year+1,mode:vacSim.mode,sel:[]};
     const y=vacSim.y,sel=vacSim.sel,fuera=ldFuera(y);
     const res=c=>{const h=(c.D||0)*14+(c.M||0)*7+(c.T||0)*7+c.N*10,j=ccoo(c.N);return {c,h,j,x:h-j,w:(c.D||0)+(c.M||0)+(c.T||0)+c.N};};
     const run=ks=>res(calcYear(y,new Set([].concat(...ks.map(k=>vacSimDates(y,k).map(vacSimKey))))));
     const real=res(calcYear(y)),base=run([]),cur=run(sel),sg=v=>(v>0?"+":"")+v;
     const bt=(on,act,txt)=>`<button aria-pressed="${on}" onclick="${act}" style="flex:1;padding:7px 2px;border-radius:8px;border:${on?"2px solid var(--I)":"1px solid var(--bd)"};background:${on?"var(--s2)":"var(--s1)"};color:var(--tx);font-family:inherit;font-size:.74rem;line-height:1.35;cursor:pointer">${txt}</button>`;
     let h=`<h3 style="font-family:Syne,sans-serif;font-size:.95rem;margin:22px 0 6px">${x.t}</h3><p style="font-size:.74rem;color:var(--mu);margin:0 0 8px;line-height:1.4">${x.p}</p>`;
-    h+=`<div style="display:flex;gap:8px;margin-bottom:10px">${[year,year+1].map(v=>bt(v===y,`vacSimYear(${v})`,`<b>${v}</b>`)).join("")}</div>`;
+    h+=`<div style="display:flex;gap:8px;margin-bottom:10px">${[year,year+1].filter(v=>v>=COMPUTO_DESDE).map(v=>bt(v===y,`vacSimYear(${v})`,`<b>${v}</b>`)).join("")}</div>`;
     h+=`<div style="display:flex;gap:8px;margin-bottom:10px">${[["q",x.qs],["w",x.ws]].map(([k,l])=>bt(vacSim.mode===k,`vacSimMode('${k}')`,l)).join("")}</div>`;
     const num=k=>{const v=base.x-run([k]).x;return `<b>${v?"−"+v:0}h</b>`;};
     if(vacSim.mode==="q"){
