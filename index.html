@@ -3322,6 +3322,10 @@ window.onload=()=>{applyLangStatic();if(userName){render();renderMiTurno();showT
 .perm-g summary{padding:12px;cursor:pointer;font-weight:700;font-size:.85rem;color:var(--tx);background:var(--s2)}
 .perm-i{padding:10px 12px;border-top:1px solid var(--bd);font-size:.8rem;line-height:1.5;color:var(--tx)}
 .perm-i b{display:block}
+#permFecha{display:block;width:100%;box-sizing:border-box;margin:6px 0 8px;padding:10px;border-radius:8px;border:1px solid var(--bd);background:var(--s2);color:var(--tx);font-size:16px;font-family:"DM Mono",monospace}
+:root.dark #permFecha{color-scheme:dark}
+.perm-r{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--bd)}
+.perm-r b{display:inline;text-align:right}
 .perm-t{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:.78rem}
 .perm-t th,.perm-t td{border:1px solid var(--bd);padding:6px 4px;text-align:center;color:var(--tx)}
 .perm-t th{background:var(--s2)}
@@ -3400,12 +3404,58 @@ function permDiasHTML(l){
       return "<tr><td>"+(f[0]?f[0]+" "+x.a+(f[1]?"<br><small>"+f[1]+" "+x.tr+"</small>":""):escH(x.b))+"</td><td>"+c(2)+"</td><td>"+c(3)+"</td></tr>";}).join("")
     +"</tbody></table><small>"+escH(x.n)+"</small></div>";
 }
+// ===== Calculadora de trienios y antigüedad (la fecha se guarda solo en este móvil) =====
+const PERM_ANT_TX={
+  es:{g:"⏳ Trienios y antigüedad",f:"Tu fecha de antigüedad reconocida",y:"Años de servicio",t:"Trienios cumplidos",nt:"Próximo trienio",v:"Vacaciones al año",l:"Libre disposición al año",
+    nd:"Próximo día extra",d:"días",vac:"de vacaciones",ld:"de libre disposición",bad:"Revisa la fecha: tiene que ser pasada y de hace menos de 60 años.",del:"Borrar fecha",
+    n:"La fecha se guarda solo en este móvil; nadie más la ve. Usa la antigüedad que te reconoce el Sergas, no la del primer contrato si hubo interrupciones. Orientativo: confirma con Personal desde cuándo se aplican los días extra."},
+  gl:{g:"⏳ Trienios e antigüidade",f:"A túa data de antigüidade recoñecida",y:"Anos de servizo",t:"Trienios cumpridos",nt:"Próximo trienio",v:"Vacacións ao ano",l:"Libre disposición ao ano",
+    nd:"Próximo día extra",d:"días",vac:"de vacacións",ld:"de libre disposición",bad:"Revisa a data: ten que ser pasada e de hai menos de 60 anos.",del:"Borrar data",
+    n:"A data gárdase só neste móbil; ninguén máis a ve. Usa a antigüidade que che recoñece o Sergas, non a do primeiro contrato se houbo interrupcións. Orientativo: confirma con Persoal desde cando se aplican os días extra."}
+};
+const PERM_ANT_K="calculadora trienio trienios antiguedad antiguidade anos servicio servizo fecha data proximo cuantos cantos dias";
+function permVac(y){return 22+[15,20,25,30].filter(n=>y>=n).length;}
+function permLD(tr){return 6+(tr<6?0:tr<8?2:tr-5);}
+function permAntCalc(iso,hoy){
+  const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(iso||""); if(!m)return null;
+  const at=n=>new Date(+m[1]+n,+m[2]-1,+m[3]);
+  const h=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate());
+  let y=h.getFullYear()-(+m[1]); if(at(y)>h)y--;
+  if(y<0||y>=60)return {bad:true};
+  const tr=Math.floor(y/3),r={y,tr,nextTr:at((tr+1)*3),vac:permVac(y),ld:permLD(tr)};
+  for(let n=y+1;n<=60;n++){
+    const dv=permVac(n)-r.vac,dl=permLD(Math.floor(n/3))-r.ld;
+    if(dv||dl){r.next=at(n);r.dv=dv;r.dl=dl;break;}
+  }
+  return r;
+}
+function permAntKey(){return "perm_antiguedad_"+userRow;}
+function permAntGet(){try{return localStorage.getItem(permAntKey())||"";}catch(e){return "";}}
+function permAntSet(v){try{v?localStorage.setItem(permAntKey(),v):localStorage.removeItem(permAntKey());}catch(e){}}
+function permAntRes(l,iso){
+  const x=PERM_ANT_TX[l],r=permAntCalc(iso,new Date()); if(!r)return "";
+  if(r.bad)return "<small>⚠️ "+escH(x.bad)+"</small>";
+  const f=d=>String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear();
+  const row=(a,b)=>'<div class="perm-r"><span>'+escH(a)+"</span><b>"+escH(b)+"</b></div>";
+  const ex=[r.dv?"+"+r.dv+" "+x.vac:"",r.dl?"+"+r.dl+" "+x.ld:""].filter(Boolean).join(" · ");
+  return row(x.y,r.y)+row(x.t,r.tr)+row(x.nt,f(r.nextTr))+row(x.v,r.vac+" "+x.d)+row(x.l,r.ld+" "+x.d)+(r.next?row(x.nd,f(r.next)+": "+ex):"");
+}
+function permAntInput(v){
+  permAntSet(v);
+  document.getElementById("permAntRes").innerHTML=permAntRes(PERM_UI[lang]?lang:"es",v);
+  document.getElementById("permAntDel").style.display=v?"inline":"none";
+}
+function permAntHTML(l,open){
+  const x=PERM_ANT_TX[l],v=permAntGet();
+  return '<details class="perm-g"'+(open?" open":"")+"><summary>"+escH(x.g)+'</summary><div class="perm-i"><label for="permFecha">'+escH(x.f)+'</label><input id="permFecha" type="date" value="'+escH(v)+'" oninput="permAntInput(this.value)">'
+    +'<div id="permAntRes">'+permAntRes(l,v)+"</div><small>🔒 "+escH(x.n)+'</small><button id="permAntDel" onclick="document.getElementById(\'permFecha\').value=\'\';permAntInput(\'\')" style="display:'+(v?"inline":"none")+';margin-top:8px;padding:6px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--s2);color:var(--tx);font-family:inherit;font-size:.74rem">'+escH(x.del)+"</button></div></details>";
+}
 function permNorm(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
 function permUI(){return PERM_UI[lang]||PERM_UI.es;}
 function renderPermisos(){
   const l=PERM_UI[lang]?lang:"es",u=permUI();
   const words=permNorm(document.getElementById("permSearch").value).split(/\s+/).filter(Boolean);
-  let h="";
+  let h=words.every(w=>PERM_ANT_K.includes(w))?permAntHTML(l,words.length>0):"";
   PERM_DATA.forEach((g,gi)=>{
     const its=g.items.filter(i=>{const s=permNorm(i.es.join(" ")+" "+i.gl.join(" ")+" "+(i.k||""));return words.every(w=>s.includes(w));});
     const tab=gi===0&&words.every(w=>PERM_DIAS_K.includes(w));
